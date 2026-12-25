@@ -1,0 +1,33 @@
+
+import express from "express";
+
+import {
+  login,
+  getMe,
+  createUser,
+  getUsers,
+  createAdmin
+} from "../controllers/authController.js";
+
+import {
+  protect,
+  allow
+} from "../middleware/authMiddleware.js";
+
+const router = express.Router();
+
+// ===================== AUTH ROUTES =====================
+
+router.post("/login", login);
+
+router.post("/create-admin", createAdmin);
+
+router.get("/me", protect, getMe);
+
+// ===================== USER ROUTES (ADMIN ONLY) =====================
+
+router.post("/users", protect, allow("admin"), createUser);
+
+router.get("/users", protect, allow("admin"), getUsers);
+
+export default router;
