@@ -1,5 +1,7 @@
 // ===== AUDIT CONTROLLER =====
 import Audit from "../models/Audit.js";
+import Finding from "../models/Finding.js";
+import Action from "../models/Action.js";
 
 export const createAudit = async (req, res) => {
   try {
@@ -42,6 +44,33 @@ export const updateAuditStatus = async (req, res) => {
     );
     if (!audit) return res.status(404).json({ message: "Audit not found" });
     res.json(audit);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+// ===== AUDIT TIMELINE =====
+export const getTimeline = async (req, res) => {
+  try {
+    const audit = await Audit.findById(req.params.id);
+    if (!audit) return res.status(404).json({ message: "Audit not found" });
+
+    const userId = String(req.user._id || req.user.id);
+    if (req.user.role === "auditor" && String(audit.auditor) !== userId)
+      return res.status(403).json({ message: "Access denied" });
+
+    const findings = await Finding.find({ audit: audit._id });
+    const actions = await Action.find({ finding: { $in: findings.map((f) => f._id) } });
+
+    const events = [{ date: audit.createdAt, text: `Audit created: ${audit.title}` }];
+    findings.forEach((f) => events.push({ date: f.createdAt, text: `Finding: ${f.title}` }));
+    actions.forEach((a) => {
+      events.push({ date: a.createdAt, text: `Action assigned: ${a.task}` });
+      if (a.status !== "pending")
+        events.push({ date: a.updatedAt, text: `Action ${a.status}: ${a.task}` });
+    });
+
+    events.sort((a, b) => a.date - b.date);
+    res.json(events);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }

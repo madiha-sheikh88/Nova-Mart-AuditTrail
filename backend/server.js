@@ -3,7 +3,6 @@ import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
-
 import connectDB from "./config/db.js";
 import User from "./models/User.js";
 import authRoutes from "./routes/authRoutes.js";
@@ -12,6 +11,8 @@ import auditRoutes from "./routes/auditRoutes.js";
 import findingRoutes from "./routes/findingRoutes.js";
 import riskRoutes from "./routes/riskRoutes.js";
 import actionRoutes from "./routes/actionRoutes.js";
+import complianceRoutes from "./routes/complianceRoutes.js";
+import evidenceRoutes from "./routes/evidenceRoutes.js";
 
 const app = express();
 
@@ -28,6 +29,8 @@ app.use("/api/audits", auditRoutes);
 app.use("/api/findings", findingRoutes);
 app.use("/api/risks", riskRoutes);
 app.use("/api/actions", actionRoutes);
+app.use("/api/compliance", complianceRoutes);
+app.use("/api/evidence", evidenceRoutes);
 
 // ===================== ERROR HANDLER =====================
 app.use((err, req, res, next) => {
