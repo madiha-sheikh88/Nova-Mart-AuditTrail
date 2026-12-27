@@ -6,7 +6,7 @@ import {
   getMe,
   createUser,
   getUsers,
-  createAdmin
+  createAdmin, logout
 } from "../controllers/authController.js";
 
 import {
@@ -19,6 +19,7 @@ const router = express.Router();
 // ===================== AUTH ROUTES =====================
 
 router.post("/login", login);
+router.post("/logout", logout);
 
 router.post("/create-admin", createAdmin);
 

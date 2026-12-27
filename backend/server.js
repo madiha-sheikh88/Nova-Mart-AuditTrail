@@ -13,12 +13,16 @@ import riskRoutes from "./routes/riskRoutes.js";
 import actionRoutes from "./routes/actionRoutes.js";
 import complianceRoutes from "./routes/complianceRoutes.js";
 import evidenceRoutes from "./routes/evidenceRoutes.js";
+import cookieParser from "cookie-parser";
+import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 
 const app = express();
 
 
 // ===================== APP SETUP =====================
-app.use(cors({ origin: process.env.CLIENT_URL }));
+// ===== COOKIES AND CORS =====
+app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+app.use(cookieParser());
 app.use(express.json());
 
 
@@ -32,18 +36,9 @@ app.use("/api/actions", actionRoutes);
 app.use("/api/compliance", complianceRoutes);
 app.use("/api/evidence", evidenceRoutes);
 
-// ===================== ERROR HANDLER =====================
-app.use((err, req, res, next) => {
-  if (err.code === 11000)
-    return res.status(409).json({ message: "Email already exists" });
-
-  if (err.name === "ValidationError")
-    return res.status(400).json({ message: err.message });
-
-  console.error(err);
-
-  res.status(err.status || 500).json({ message: "Something went wrong" });
-});
+// ===================== ERRORS =====================
+app.use(notFound);
+app.use(errorHandler);
 
 // ===================== START SERVER =====================
 async function start() {
