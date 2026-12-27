@@ -110,3 +110,20 @@ export async function createAdmin(req, res) {
     res.status(500).json({ message: error.message });
   }
 }
+
+
+// ===== PASTE AT THE BOTTOM OF backend/controllers/authController.js =====
+export async function requestAccess(req, res) {
+  try {
+    const { name, email, password } = req.body || {}; // form values
+    if (!name || typeof email !== "string" || typeof password !== "string" || password.length < 8)
+      return res.status(400).json({ message: "Name, email and an 8+ character password are required" });
+    const clean = email.toLowerCase().trim(); // tidy email
+    if (await User.findOne({ email: clean })) // already there?
+      return res.status(409).json({ message: "Email already registered" });
+    await User.create({ name, email: clean, password: await bcrypt.hash(password, 10), role: "auditor", isActive: false }); // inactive = waiting
+    res.status(201).json({ message: "Request sent" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+}

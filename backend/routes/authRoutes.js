@@ -1,12 +1,12 @@
-
 import express from "express";
-
 import {
   login,
+  logout,
   getMe,
   createUser,
   getUsers,
-  createAdmin, logout
+  createAdmin,
+  requestAccess,
 } from "../controllers/authController.js";
 
 import {
@@ -30,5 +30,8 @@ router.get("/me", protect, getMe);
 router.post("/users", protect, allow("admin"), createUser);
 
 router.get("/users", protect, allow("admin"), getUsers);
+
+
+router.post("/request-access", requestAccess);
 
 export default router;
