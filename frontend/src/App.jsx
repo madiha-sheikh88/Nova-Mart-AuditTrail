@@ -3,7 +3,7 @@ import { useState } from "react"; // remembers values
 import { BrowserRouter, Routes, Route, Link, useNavigate, useLocation } from "react-router-dom"; // pages
 import axios from "axios"; // talks to the backend
 import toast, { Toaster } from "react-hot-toast"; // small messages
-import { Eye, EyeOff, Mail, Lock, User } from "lucide-react"; // icons
+import Home from "./Home"; // landing page
 import Intro from "./Intro"; // your animation
 import "./App.css"; // styles
 
@@ -31,59 +31,21 @@ const Loader = () => (
   </div>
 );
 
-/* ========== FRONT PAGE ========== */
-const cards = [ // [id, title, text]
-  ["features", "Audits", "Plan audits, assign auditors and follow each one on a timeline."],
-  ["roles", "Three roles", "Admin, Auditor and Branch Manager each get their own dashboard."],
-  ["policies", "Compliance", "Policies, risk scores, due dates and evidence in one place."],
-];
-function Home({ theme, flip }) {
-  const go = useNavigate(); // changes page
-  return (
-    <div id="home" className="flex min-h-full flex-col items-center px-4">
-      <nav className="capsule">
-        {["home", "features", "roles", "policies"].map((id) => (
-          <button key={id} className="capitalize" onClick={() => document.getElementById(id).scrollIntoView({ behavior: "smooth" })}>{id}</button>
-        ))}
-        <Toggle theme={theme} flip={flip} />
-      </nav>
-      <header className="py-24 text-center">
-        <h1 className="text-5xl font-bold">NOVA MART</h1>
-        <p className="mt-2 text-2xl" style={{ color: "var(--c2)" }}>AuditTrail</p>
-        <p className="mt-3 mb-8">Compliance, risk and audit management.</p>
-        {/* From Uiverse.io by gharsh11032000 (loud-chicken-53), MIT */}
-        <button className="animated-button mx-auto" onClick={() => go("/login")}>
-          <span className="arr-2">→</span><span className="text">Sign in</span><span className="circle" /><span className="arr-1">→</span>
-        </button>
-      </header>
-      <section className="flex flex-wrap justify-center gap-10 pb-20">
-        {cards.map(([id, title, text]) => ( // From Uiverse.io by gharsh11032000 (tasty-frog-49), MIT
-          <article key={id} id={id} className="card"><h2 className="heading">{title}</h2><p>{text}</p></article>
-        ))}
-      </section>
-      <footer className="mt-auto w-full border-t py-6 text-center text-sm" style={{ borderColor: "var(--c1)" }}>
-        NOVA MART AuditTrail. Demo project for a fictional company.
-      </footer>
-    </div>
-  );
-}
-
 /* ========== LOGIN FIELD ========== */
-function Field({ icon: Icon, name, type = "text", hint }) {
+function Field({ name, type = "text", hint }) {
   const [show, setShow] = useState(false); // is password visible
   const secret = type === "password"; // is this a password box
   return (
     <div className="field">
-      <Icon size={18} />
       <input name={name} type={secret && show ? "text" : type} placeholder={hint} aria-label={hint} required minLength={secret ? 8 : undefined} />
-      {secret && <button type="button" aria-label="Show password" onClick={() => setShow(!show)}>{show ? <EyeOff size={18} /> : <Eye size={18} />}</button>}
+      {secret && <button type="button" aria-label="Show password" onClick={() => setShow(!show)}>{show ? "🙈" : "👁"}</button>}
     </div>
   );
 }
 
 /* ========== LOGIN PAGE ========== */
 function Login({ theme, flip }) {
-  const [signUp, setSignUp] = useState(false); // which side of the card
+  const [signUp, setSignUp] = useState(Boolean(useLocation().state?.signUp)); // which side of the card
   const [busy, setBusy] = useState(false); // show loader
   const [sent, setSent] = useState(false); // show approval popup
   const go = useNavigate(); // changes page
@@ -106,7 +68,7 @@ function Login({ theme, flip }) {
 
   return (
     <main className={`auth ${theme}`}>
-      <div className="flex w-full items-center justify-between p-4"><Link to="/" className="font-bold">NOVA MART</Link><Toggle theme={theme} flip={flip} /></div>
+      <div className="flex w-full items-center justify-between p-4"><Link to="/" className="font-bold">NOVA MART</Link><div className="flex items-center gap-4"><Link to="/" className="tab">Home</Link><Toggle theme={theme} flip={flip} /></div></div>
       <div className="my-4 flex gap-3">
         <button className={!signUp ? "tab on" : "tab"} onClick={() => setSignUp(false)}>Log in</button>
         <button className={signUp ? "tab on" : "tab"} onClick={() => setSignUp(true)}>Sign up</button>
@@ -115,17 +77,17 @@ function Login({ theme, flip }) {
         <div className={signUp ? "flip-inner turned" : "flip-inner"}>
           <form className="face" inert={signUp} onSubmit={(e) => send(e, "/auth/login")}>
             <h2>Log in</h2>
-            <Field icon={Mail} name="email" type="email" hint="Your email" />
-            <Field icon={Lock} name="password" type="password" hint="Your password" />
+            <Field name="email" type="email" hint="Your email" />
+            <Field name="password" type="password" hint="Your password" />
             <button className="primary">Log in</button>
             {google}
             <button type="button" className="text-sm" onClick={() => toast("Password reset is coming soon")}>Forgot your password?</button>
           </form>
           <form className="face back" inert={!signUp} onSubmit={(e) => send(e, "/auth/request-access")}>
             <h2>Sign up</h2>
-            <Field icon={User} name="name" hint="Your full name" />
-            <Field icon={Mail} name="email" type="email" hint="Your email" />
-            <Field icon={Lock} name="password" type="password" hint="Password (8+ characters)" />
+            <Field name="name" hint="Your full name" />
+            <Field name="email" type="email" hint="Your email" />
+            <Field name="password" type="password" hint="Password (8+ characters)" />
             <button className="primary">Request access</button>
             {google}
           </form>
@@ -165,9 +127,9 @@ export default function App() {
   const flip = () => setTheme((t) => (t === "dark" ? "light" : "dark")); // switch mode
   return (
     <BrowserRouter>
-      <Toaster toastOptions={{ style: { background: "#1b1530", color: "#F5F3FF", border: "1px solid #A78BFA" } }} />
+      <Toaster toastOptions={{ style: { background: "#252525", color: "#fff", border: "1px solid #ffce00" } }} />
       <Routes>
-        <Route path="/" element={<Intro theme={theme} seen={seen} onDone={() => setSeen(true)}><Home theme={theme} flip={flip} /></Intro>} />
+        <Route path="/" element={<Intro theme={theme} seen={seen} onDone={setSeen}><Home ready={seen} toggle={<Toggle theme={theme} flip={flip} />} /></Intro>} />
         <Route path="/login" element={<Login theme={theme} flip={flip} />} />
         <Route path="/dashboard" element={<Dashboard theme={theme} />} />
       </Routes>

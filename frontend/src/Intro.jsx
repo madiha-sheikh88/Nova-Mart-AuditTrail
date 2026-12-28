@@ -36,7 +36,7 @@ function Intro({ theme, seen, onDone, children }) {
         const toSvg = (x, y) => new DOMPoint(x, y).matrixTransform(ctm.inverse()); // pixels to SVG units
         const box = container.current.querySelector(".logo-word").getBBox(); // size of NOVA MART
         const scale = 22 / (64 * ctm.a); // makes the text 22px
-        const spot = toSvg(20, 38); // top left corner
+        const spot = toSvg(20, 32); // top left corner
         gsap.to(".logo-word", { x: spot.x - scale * box.x, y: spot.y - scale * (box.y + box.height / 2), scale, svgOrigin: "0 0", duration, ease: "power3.inOut" }); // move logo
       };
       self.add("place", place); // lets the resize handler use it
@@ -45,7 +45,7 @@ function Intro({ theme, seen, onDone, children }) {
         docked = true; // logo is now in the corner
         setDone(true); // changes Skip into Replay
         place(1.1); // move the logo
-        onDone(); // remember the intro was seen
+        onDone(true); // remember the intro was seen
         gsap.to(".backdrop, .extra", { opacity: 0, duration: 0.8 }); // fade intro background and tagline
         gsap.to(".page", { autoAlpha: 1, duration: 0.8, delay: 0.5 }); // show the new page
       });
@@ -124,8 +124,9 @@ function Intro({ theme, seen, onDone, children }) {
       tl.fromTo(".sub, .tagline", { opacity: 0 }, { opacity: 1, duration: 0.6, stagger: 0.3 }, 13.2); // AuditTrail, catch line
       tl.to({}, { duration: 1 }); // short pause before docking
 
-      if ((seen && run === 0) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) tl.progress(1); // skip if seen or reduced motion
     }, container);
+    // skip only after ctx exists, because finishing the timeline calls ctx.dock()
+    if ((seen && run === 0) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) timeline.current.progress(1);
 
     const onResize = () => docked && ctx.place(0); // keep logo in the corner on resize
     window.addEventListener("resize", onResize); // listen for resizing
@@ -138,7 +139,7 @@ function Intro({ theme, seen, onDone, children }) {
 
   /* ========== BUTTON ACTIONS ========== */
   const skip = () => timeline.current.progress(1); // jump to the end
-  const replay = () => { setDone(false); setRun((n) => n + 1); }; // reset and start again
+  const replay = () => { onDone(false); setDone(false); setRun((n) => n + 1); }; // reset and start again
 
   /* ========== SCREEN ========== */
   return (
