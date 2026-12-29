@@ -8,6 +8,7 @@ const userSchema = new mongoose.Schema(
     password: { type: String, select: false },
     role: { type: String, enum: ["admin", "auditor", "manager"], required: true },
     isActive: { type: Boolean, default: true },
+    approval: { type: String, enum: ["pending", "approved", "rejected"], default: "approved" },
   },
   { timestamps: true }
 );

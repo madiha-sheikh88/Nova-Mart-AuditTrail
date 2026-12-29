@@ -1,13 +1,12 @@
 /* ========== IMPORTS ========== */
 import { useState } from "react"; // remembers values
 import { BrowserRouter, Routes, Route, Link, useNavigate, useLocation } from "react-router-dom"; // pages
-import axios from "axios"; // talks to the backend
 import toast, { Toaster } from "react-hot-toast"; // small messages
 import Home from "./Home"; // landing page
 import Intro from "./Intro"; // your animation
+import api from "./api"; // talks to the backend
+import Dashboard from "./dashboard/Dashboard"; // the new dashboard
 import "./App.css"; // styles
-
-const api = axios.create({ baseURL: "http://localhost:5000/api", withCredentials: true }); // send cookies
 
 /* ========== THEME TOGGLE (From Uiverse.io by 3HugaDa3, MIT) ========== */
 function Toggle({ theme, flip }) {
@@ -55,8 +54,8 @@ function Login({ theme, flip }) {
     const form = e.currentTarget; // the form
     setBusy(true); // loader on
     try {
-      const { data } = await api.post(url, Object.fromEntries(new FormData(form))); // send the inputs
-      if (url.endsWith("login")) go("/dashboard", { state: data.user }); // logged in
+      await api.post(url, Object.fromEntries(new FormData(form))); // send the inputs
+      if (url.endsWith("login")) go("/dashboard"); // logged in
       else { form.reset(); setSent(true); } // request sent
     } catch (err) {
       toast.error(err.response?.data?.message || "Cannot reach the server"); // show problem
@@ -107,19 +106,6 @@ function Login({ theme, flip }) {
   );
 }
 
-/* ========== TEMPORARY DASHBOARD ========== */
-function Dashboard({ theme }) {
-  const { state: user } = useLocation(); // user from login
-  const go = useNavigate(); // changes page
-  const logout = async () => { await api.post("/auth/logout"); go("/login"); }; // end session
-  return (
-    <main className={`auth justify-center ${theme}`}>
-      <h1 className="text-2xl">{user ? `Welcome ${user.name} (${user.role})` : "Please log in"}</h1>
-      <button className="primary" onClick={logout}>{user ? "Log out" : "Go to login"}</button>
-    </main>
-  );
-}
-
 /* ========== APP AND ROUTES ========== */
 export default function App() {
   const [theme, setTheme] = useState("dark"); // dark or light
@@ -131,7 +117,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Intro theme={theme} seen={seen} onDone={setSeen}><Home ready={seen} toggle={<Toggle theme={theme} flip={flip} />} /></Intro>} />
         <Route path="/login" element={<Login theme={theme} flip={flip} />} />
-        <Route path="/dashboard" element={<Dashboard theme={theme} />} />
+        <Route path="/dashboard" element={<Dashboard theme={theme} flip={flip} />} />
       </Routes>
     </BrowserRouter>
   );

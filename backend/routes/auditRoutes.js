@@ -7,7 +7,7 @@ const router = express.Router();
 
 router.post("/", protect, authorize("admin"), createAudit);
 router.get("/", protect, authorize("admin"), getAudits);
-router.get("/mine", protect, authorize("auditor"), getMyAudits);
+router.get("/mine", protect, authorize("auditor", "manager"), getMyAudits);
 router.patch("/:id/status", protect, authorize("auditor"), updateAuditStatus);
 router.get("/:id/timeline", protect, authorize("admin", "auditor"), getTimeline);
 

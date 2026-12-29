@@ -2,6 +2,7 @@
 import Audit from "../models/Audit.js";
 import Finding from "../models/Finding.js";
 import Action from "../models/Action.js";
+import Branch from "../models/Branch.js";
 
 export const createAudit = async (req, res) => {
   try {
@@ -26,8 +27,14 @@ export const getAudits = async (req, res) => {
 // ===== MY AUDITS =====
 export const getMyAudits = async (req, res) => {
   try {
-    const userId = req.user._id || req.user.id;
-    const audits = await Audit.find({ auditor: userId }).populate("branch", "name city");
+    let filter = { auditor: req.user._id };
+
+    if (req.user.role === "manager") {
+      const branches = await Branch.find({ manager: req.user._id });
+      filter = { branch: { $in: branches.map((b) => b._id) } };
+    }
+
+    const audits = await Audit.find(filter).populate("branch", "name city").populate("auditor", "name");
     res.json(audits);
   } catch (error) {
     res.status(500).json({ message: error.message });

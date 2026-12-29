@@ -111,19 +111,60 @@ export async function createAdmin(req, res) {
   }
 }
 
-
-// ===== PASTE AT THE BOTTOM OF backend/controllers/authController.js =====
+// ===================== REQUEST ACCESS =====================
 export async function requestAccess(req, res) {
   try {
-    const { name, email, password } = req.body || {}; // form values
-    if (!name || typeof email !== "string" || typeof password !== "string" || password.length < 8)
+    const { name, email, password } = req.body || {};
+
+    if (!name || typeof email !== "string" || typeof password !== "string" || password.length < 8) {
       return res.status(400).json({ message: "Name, email and an 8+ character password are required" });
-    const clean = email.toLowerCase().trim(); // tidy email
-    if (await User.findOne({ email: clean })) // already there?
+    }
+
+    const clean = email.toLowerCase().trim();
+
+    if (await User.findOne({ email: clean })) {
       return res.status(409).json({ message: "Email already registered" });
-    await User.create({ name, email: clean, password: await bcrypt.hash(password, 10), role: "auditor", isActive: false }); // inactive = waiting
+    }
+
+    const hash = await bcrypt.hash(password, 10);
+    await User.create({ name, email: clean, password: hash, role: "auditor", isActive: false, approval: "pending" });
+
     res.status(201).json({ message: "Request sent" });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
+}
+
+// ===================== ACCESS REQUESTS (ADMIN) =====================
+export async function getRequests(req, res) {
+  const requests = await User.find({ approval: "pending" }).sort("createdAt");
+  res.json(requests);
+}
+
+export async function approveRequest(req, res) {
+  const { role } = req.body || {};
+
+  if (!["auditor", "manager"].includes(role)) {
+    return res.status(400).json({ message: "Role must be auditor or manager" });
+  }
+
+  const user = await User.findOneAndUpdate(
+    { _id: req.params.id, approval: "pending" },
+    { role, isActive: true, approval: "approved" },
+    { returnDocument: "after" }
+  );
+
+  if (!user) return res.status(404).json({ message: "Request not found" });
+  res.json(user);
+}
+
+export async function rejectRequest(req, res) {
+  const user = await User.findOneAndUpdate(
+    { _id: req.params.id, approval: "pending" },
+    { isActive: false, approval: "rejected" },
+    { returnDocument: "after" }
+  );
+
+  if (!user) return res.status(404).json({ message: "Request not found" });
+  res.json(user);
 }

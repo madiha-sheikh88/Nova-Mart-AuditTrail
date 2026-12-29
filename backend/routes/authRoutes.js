@@ -7,6 +7,9 @@ import {
   getUsers,
   createAdmin,
   requestAccess,
+  getRequests,
+  approveRequest,
+  rejectRequest,
 } from "../controllers/authController.js";
 
 import {
@@ -33,5 +36,9 @@ router.get("/users", protect, allow("admin"), getUsers);
 
 
 router.post("/request-access", requestAccess);
+
+router.get("/requests", protect, allow("admin"), getRequests);
+router.patch("/requests/:id/approve", protect, allow("admin"), approveRequest);
+router.patch("/requests/:id/reject", protect, allow("admin"), rejectRequest);
 
 export default router;
