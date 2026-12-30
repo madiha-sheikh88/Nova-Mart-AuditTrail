@@ -15,6 +15,7 @@ import complianceRoutes from "./routes/complianceRoutes.js";
 import evidenceRoutes from "./routes/evidenceRoutes.js";
 import cookieParser from "cookie-parser";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
+import logRoutes from "./routes/logRoutes.js"; // log routes
 
 const app = express();
 
@@ -35,7 +36,7 @@ app.use("/api/risks", riskRoutes);
 app.use("/api/actions", actionRoutes);
 app.use("/api/compliance", complianceRoutes);
 app.use("/api/evidence", evidenceRoutes);
-
+app.use("/api/logs", logRoutes);
 // ===================== ERRORS =====================
 app.use(notFound);
 app.use(errorHandler);

@@ -7,6 +7,7 @@ import Intro from "./Intro"; // your animation
 import api from "./api"; // talks to the backend
 import Dashboard from "./dashboard/Dashboard"; // the new dashboard
 import "./App.css"; // styles
+import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google"; // Google button
 
 /* ========== THEME TOGGLE (From Uiverse.io by 3HugaDa3, MIT) ========== */
 function Toggle({ theme, flip }) {
@@ -63,8 +64,16 @@ function Login({ theme, flip }) {
     setBusy(false); // loader off
   };
 
-  const google = <button type="button" className="google" onClick={() => toast("Google sign in is coming soon")}>Sign in with Google</button>; // UI only for now
-
+  const googleSignIn = async ({ credential }) => { // runs after choosing a Google account
+    try {
+      const { data } = await api.post("/auth/google", { credential }); // send proof to backend
+      if (data.pending) setSent(true); // show "waiting for approval"
+      else go("/dashboard"); // logged in
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Cannot reach the server"); // show problem
+    }
+  };
+  const google = <GoogleLogin onSuccess={googleSignIn} onError={() => toast.error("Google sign in failed")} />; // real button
   return (
     <main className={`auth ${theme}`}>
       <div className="flex w-full items-center justify-between p-4"><Link to="/" className="font-bold">NOVA MART</Link><div className="flex items-center gap-4"><Link to="/" className="tab">Home</Link><Toggle theme={theme} flip={flip} /></div></div>
@@ -112,6 +121,7 @@ export default function App() {
   const [seen, setSeen] = useState(false); // intro already played
   const flip = () => setTheme((t) => (t === "dark" ? "light" : "dark")); // switch mode
   return (
+    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
     <BrowserRouter>
       <Toaster toastOptions={{ style: { background: "#252525", color: "#fff", border: "1px solid #ffce00" } }} />
       <Routes>
@@ -120,5 +130,6 @@ export default function App() {
         <Route path="/dashboard" element={<Dashboard theme={theme} flip={flip} />} />
       </Routes>
     </BrowserRouter>
+    </GoogleOAuthProvider>
   );
 }

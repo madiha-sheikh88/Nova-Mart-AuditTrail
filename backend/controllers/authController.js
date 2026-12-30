@@ -1,6 +1,9 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import { OAuth2Client } from "google-auth-library"; // checks Google's proof
+import { logActivity } from "../utils/logActivity.js"; // records actions
+import { sendMail } from "../utils/sendMail.js"; // email helper
 
 // ===================== COOKIE SETTINGS =====================
 const cookieOptions = {
@@ -28,6 +31,7 @@ export async function login(req, res) {
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "1d" });
 
     res.cookie("token", token, { ...cookieOptions, maxAge: 24 * 60 * 60 * 1000 });
+    await logActivity(user._id, "Logged in", "User", user._id, user.name); // record login
 
     res.json({ user: { id: user._id, name: user.name, email: user.email, role: user.role } });
   } catch (error) {
@@ -155,6 +159,7 @@ export async function approveRequest(req, res) {
   );
 
   if (!user) return res.status(404).json({ message: "Request not found" });
+  await sendMail(user.email, "Account approved", `Hello ${user.name}, you can now log in as ${role}.`); // tell the user
   res.json(user);
 }
 
@@ -167,4 +172,33 @@ export async function rejectRequest(req, res) {
 
   if (!user) return res.status(404).json({ message: "Request not found" });
   res.json(user);
+}
+
+// ===================== GOOGLE LOGIN =====================
+const googleClient = new OAuth2Client(); // Google checker
+
+export async function googleLogin(req, res) {
+  try {
+    const ticket = await googleClient.verifyIdToken({ // is this really from Google?
+      idToken: req.body?.credential, // proof sent by the browser
+      audience: process.env.GOOGLE_CLIENT_ID, // made for our app?
+    });
+    const { email, name, email_verified } = ticket.getPayload(); // read the details
+    if (!email_verified) return res.status(401).json({ message: "Email not verified" });
+
+    const clean = email.toLowerCase(); // same format as saved emails
+    let user = await User.findOne({ email: clean }); // already registered?
+    if (!user) { // new person: wait for admin
+      user = await User.create({ name: name || clean, email: clean, role: "auditor", isActive: false, approval: "pending" });
+    }
+    if (user.approval === "pending") return res.status(202).json({ pending: true }); // not approved yet
+    if (!user.isActive) return res.status(403).json({ message: "Account not available" }); // rejected or disabled
+
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "1d" }); // same as normal login
+    res.cookie("token", token, { ...cookieOptions, maxAge: 24 * 60 * 60 * 1000 }); // save cookie
+    await logActivity(user._id, "Logged in with Google", "User", user._id, user.name); // diary
+    res.json({ pending: false }); // success
+  } catch {
+    res.status(401).json({ message: "Google sign in failed" });
+  }
 }

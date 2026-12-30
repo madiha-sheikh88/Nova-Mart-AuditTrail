@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
-import "./dashboard.css";
+import "./Dashboard.css";
 import { PAGES } from "./Pages";
 
 // ===== ICONS (plain SVG, no library) =====
@@ -22,6 +22,8 @@ const PATHS = {
   close: "M5 5l14 14M19 5L5 19",
   logout: "M9 4H4v16h5M15 8l4 4-4 4M19 12H9",
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+  "Activity Logs": "M3 12h4l3-8 4 16 3-8h4", // zigzag icon
+  "Audit Summaries": "M4 20V10M10 20V4M16 20v-7M22 20H2", // bar chart icon
 };
 
 const Icon = ({ name, size = 17 }) => (
@@ -32,9 +34,9 @@ const Icon = ({ name, size = 17 }) => (
 );
 
 const MENUS = {
-  admin: ["Overview", "Branches", "Approvals", "Audits", "Findings", "Risks", "Corrective Actions", "Compliance", "Policies"],
-  auditor: ["Overview", "Audits", "Findings", "Risks", "Corrective Actions", "Compliance", "Policies"],
-  manager: ["Overview", "Audits", "Findings", "Risks", "Corrective Actions", "Compliance", "Policies"],
+admin: ["Overview", "Branches", "Approvals", "Audits", "Audit Summaries", "Findings", "Risks", "Corrective Actions", "Compliance", "Policies", "Activity Logs"], // admin sidebar
+  auditor: ["Overview", "Audits", "Audit Summaries", "Findings", "Risks", "Corrective Actions", "Compliance", "Policies"],
+  manager: ["Overview", "Audits", "Audit Summaries", "Findings", "Corrective Actions", "Compliance", "Policies"],
 };
 
 export default function Dashboard({ theme, flip }) {
@@ -95,7 +97,7 @@ export default function Dashboard({ theme, flip }) {
           </div>
         </header>
         <div className="content-wrap">
-          {Page ? <Page user={user} /> : (
+          {Page ? <Page user={user} setPage={setPage} /> : ( // if the page exists, show it
             <div className="panel page-placeholder"><h2>{page}</h2><p>Coming in the next step.</p></div>
           )}
         </div>

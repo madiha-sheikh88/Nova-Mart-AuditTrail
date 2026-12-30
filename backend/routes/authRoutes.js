@@ -10,6 +10,7 @@ import {
   getRequests,
   approveRequest,
   rejectRequest,
+  googleLogin,
 } from "../controllers/authController.js";
 
 import {
@@ -40,5 +41,6 @@ router.post("/request-access", requestAccess);
 router.get("/requests", protect, allow("admin"), getRequests);
 router.patch("/requests/:id/approve", protect, allow("admin"), approveRequest);
 router.patch("/requests/:id/reject", protect, allow("admin"), rejectRequest);
+router.post("/google", googleLogin); // Google sign in
 
 export default router;

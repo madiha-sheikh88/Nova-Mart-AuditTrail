@@ -3,12 +3,19 @@ import Audit from "../models/Audit.js";
 import Finding from "../models/Finding.js";
 import Action from "../models/Action.js";
 import Branch from "../models/Branch.js";
+import { logActivity } from "../utils/logActivity.js"; // bring in the pen
+import User from "../models/User.js"; // to find the auditor's email
+import { sendMail } from "../utils/sendMail.js"; // email helper
+
 
 export const createAudit = async (req, res) => {
   try {
     const { title, branch, auditor, dueDate } = req.body;
-    const audit = await Audit.create({ title, branch, auditor, dueDate });
-    res.status(201).json(audit);
+const audit = await Audit.create({ title, branch, auditor, dueDate }); // 1. save the audit
+await logActivity(req.user._id, "Created audit", "Audit", audit._id, audit.title); // 2. write it in the diary
+const person = await User.findById(auditor); // the chosen auditor
+if (person) await sendMail(person.email, "New audit assigned", `${title} is assigned to you. Due: ${audit.dueDate.toDateString()}`); // tell them
+res.status(201).json(audit); // 3. reply to the browser
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
@@ -50,6 +57,7 @@ export const updateAuditStatus = async (req, res) => {
       { returnDocument: "after", runValidators: true }
     );
     if (!audit) return res.status(404).json({ message: "Audit not found" });
+    await logActivity(req.user._id, "Changed audit status", "Audit", audit._id, audit.status); // record new status
     res.json(audit);
   } catch (error) {
     res.status(400).json({ message: error.message });

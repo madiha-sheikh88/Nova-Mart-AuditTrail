@@ -6,6 +6,6 @@ import { protect, authorize } from "../middleware/authMiddleware.js";
 const router = express.Router();
 
 router.post("/", protect, authorize("auditor"), createFinding);
-router.get("/", protect, authorize("admin"), getFindings);
+router.get("/", protect, authorize("admin", "auditor", "manager"), getFindings);
 
 export default router;
