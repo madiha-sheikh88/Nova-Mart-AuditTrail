@@ -1,16 +1,24 @@
-import { useLayoutEffect, useRef } from "react"; // React hooks
+import { useLayoutEffect, useRef, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom"; // change page
 import gsap from "gsap"; // animation
 import { ScrollTrigger } from "gsap/ScrollTrigger"; // scroll effects
 import RiskMeter from "./RiskMeter"; // animated risk meter
 import Sections from "./Sections"; // page sections
 import Footer from "./Footer"; // footer
+import api from "./api";
 
 gsap.registerPlugin(ScrollTrigger); // switch scroll effects on
 const links = [["Home", "home"], ["Features", "platform"], ["Roles", "roles"], ["Functions", "functions"]]; // navbar items
 
 export default function Home({ ready, toggle }) {
   const go = useNavigate(); // page changer
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+useEffect(() => {
+  api.get("/auth/me")
+    .then(() => setIsAuthenticated(true))
+    .catch(() => setIsAuthenticated(false));
+}, []);
   const root = useRef(null); // whole page
   useLayoutEffect(() => { // start animations after the intro
     if (!ready) return;
@@ -35,11 +43,38 @@ export default function Home({ ready, toggle }) {
         <nav className="capsule lg:h-12">
           {links.map(([name, id]) => <button key={id} onClick={() => document.getElementById(id).scrollIntoView({ behavior: "smooth" })}>{name}</button>)}
           <a href="/Nova_Mart_Sample_Policies.pdf" target="_blank" rel="noreferrer">Policies</a>
+          <button
+  onClick={() => {
+    if (isAuthenticated) {
+      go("/dashboard");
+    } else {
+      go("/login");
+    }
+  }}
+>
+  Dashboard
+</button>
           {toggle}
         </nav>
         <div className="absolute right-4 max-lg:top-2">
-          <button className="animated-button signup-btn" onClick={() => go("/login", { state: { signUp: true } })}>
-            <span className="arr-2">→</span><span className="text">Sign up</span><span className="circle" /><span className="arr-1">→</span>
+          <button
+            className="animated-button signup-btn"
+            onClick={() => {
+              const token = localStorage.getItem("token");
+
+              if (token) {
+                go("/dashboard");
+              } else {
+                go("/login", { state: { signUp: false } });
+              }
+            }}
+          >
+            <span className="arr-2">→</span>
+            <span className="text">
+              {localStorage.getItem("token") ? "Dashboard" : "Sign Up"}
+            </span>
+            <span className="circle" />
+            <span className="arr-1">→</span>
           </button>
         </div>
       </div>

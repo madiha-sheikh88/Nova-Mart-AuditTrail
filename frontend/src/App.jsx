@@ -91,20 +91,26 @@ function Login({ theme, flip }) {
     const [forgot, setForgot] = useState(false); // is the reset box open
   const go = useNavigate(); // changes page
 
-  const send = async (e, url) => { // runs when a form is submitted
-    e.preventDefault(); // stop page reload
-    const form = e.currentTarget; // the form
-    setBusy(true); // loader on
-    try {
-      await api.post(url, Object.fromEntries(new FormData(form))); // send the inputs
-      if (url.endsWith("login")) go("/dashboard"); // logged in
-      else { form.reset(); setSent(true); } // request sent
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Cannot reach the server"); // show problem
-    }
-    setBusy(false); // loader off
-  };
+ const send = async (e, url) => {
+  e.preventDefault();
+  const form = e.currentTarget;
+  setBusy(true);
 
+  try {
+    await api.post(url, Object.fromEntries(new FormData(form)));
+
+    if (url.endsWith("login")) {
+      go("/dashboard");
+    } else {
+      form.reset();
+      setSent(true);
+    }
+  } catch (err) {
+    toast.error(err.response?.data?.message || "Cannot reach the server");
+  }
+
+  setBusy(false);
+};
   const googleSignIn = async ({ credential }) => { // runs after choosing a Google account
     try {
       const { data } = await api.post("/auth/google", { credential }); // send proof to backend
