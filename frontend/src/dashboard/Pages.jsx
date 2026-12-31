@@ -5,6 +5,10 @@ import Overview from "./Overview"; // brings in the new page
 import { jsPDF } from "jspdf"; // creates the PDF
 import autoTable from "jspdf-autotable"; // draws tables in it
 import { POLICIES } from "./policies"; // the shared list
+import { io } from "socket.io-client"; // live connection
+const socket = io(); // connect once
+socket.on("connect", () => console.log("socket connected")); // shows the connection works
+
 
 const errorText = (e) => e.response?.data?.message || "Something went wrong";
 
@@ -16,7 +20,11 @@ function useList(url) {
     if (!url) return;
     api.get(url).then((r) => setRows(r.data)).catch((e) => toast.error(errorText(e))).finally(() => setLoading(false));
   }, [url]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+  load(); // first load
+  socket.on("changed", load); // reload when something changes
+  return () => socket.off("changed", load); // stop listening on leaving
+}, [load]);
   return { rows, loading, load };
 }
 
@@ -146,7 +154,10 @@ function Branches() {
 // ===== APPROVALS =====
 function Approvals() {
   const requests = useList("/auth/requests");
-  const approve = (id, role) => run(api.patch(`/auth/requests/${id}/approve`, { role }), "Approved", requests.load);
+  const approve = (id, name, role) => window.confirm(`Approve ${name} as ${role}?`) &&
+    run(api.patch(`/auth/requests/${id}/approve`, { role }), "Approved", requests.load);
+  const reject = (id, name) => window.confirm(`Reject ${name}'s request?`) &&
+    run(api.patch(`/auth/requests/${id}/reject`), "Rejected", requests.load);
 
   return (
     <Panel title="Pending access requests">
@@ -154,9 +165,9 @@ function Approvals() {
         id: u._id,
         cells: [u.name, u.email,
         <div className="row-actions">
-          <button className="primary-btn" onClick={() => approve(u._id, "auditor")}>Approve as auditor</button>
-          <button className="secondary-btn" onClick={() => approve(u._id, "manager")}>Approve as manager</button>
-          <button className="secondary-btn" onClick={() => run(api.patch(`/auth/requests/${u._id}/reject`), "Rejected", requests.load)}>Reject</button>
+          <button className="primary-btn" onClick={() => approve(u._id, u.name, "auditor")}>Approve as auditor</button>
+          <button className="secondary-btn" onClick={() => approve(u._id, u.name, "manager")}>Approve as manager</button>
+          <button className="secondary-btn" onClick={() => reject(u._id, u.name)}>Reject</button>
         </div>],
       }))} />
     </Panel>
@@ -321,7 +332,8 @@ function Actions({ user }) {
   const manager = user.role === "manager";
   const actions = useList("/actions");
   const findings = useList(auditor ? "/findings" : null);
-  const review = (id, status) => run(api.patch(`/actions/${id}/review`, { status }), "Reviewed", actions.load);
+  const review = (id, status) => window.confirm(`Mark this action as ${status}?`) &&
+    run(api.patch(`/actions/${id}/review`, { status }), "Reviewed", actions.load);
   const respond = (e, id) => {
     e.preventDefault();
     const response = new FormData(e.currentTarget).get("response");

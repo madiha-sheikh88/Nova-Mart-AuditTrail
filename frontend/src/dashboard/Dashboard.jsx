@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import api from "../api";
 import "./Dashboard.css";
 import { PAGES } from "./Pages";
+import toast from "react-hot-toast";
 
 // ===== ICONS (plain SVG, no library) =====
 const PATHS = {
@@ -24,6 +25,8 @@ const PATHS = {
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
   "Activity Logs": "M3 12h4l3-8 4 16 3-8h4", // zigzag icon
   "Audit Summaries": "M4 20V10M10 20V4M16 20v-7M22 20H2", // bar chart icon
+  home: "M3 11l9-8 9 8M5 10v10h14V10", // house icon
+    lock: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",
 };
 
 const Icon = ({ name, size = 17 }) => (
@@ -34,15 +37,41 @@ const Icon = ({ name, size = 17 }) => (
 );
 
 const MENUS = {
-admin: ["Overview", "Branches", "Approvals", "Audits", "Audit Summaries", "Findings", "Risks", "Corrective Actions", "Compliance", "Policies", "Activity Logs"], // admin sidebar
+  admin: ["Overview", "Branches", "Approvals", "Audits", "Audit Summaries", "Findings", "Risks", "Corrective Actions", "Compliance", "Policies", "Activity Logs"], // admin sidebar
   auditor: ["Overview", "Audits", "Audit Summaries", "Findings", "Risks", "Corrective Actions", "Compliance", "Policies"],
   manager: ["Overview", "Audits", "Audit Summaries", "Findings", "Corrective Actions", "Compliance", "Policies"],
 };
 
-export default function Dashboard({ theme, flip }) {
+function ChangePassword({ theme, close }) {
+  const save = async (e) => {
+    e.preventDefault(); // stop page reload
+    try {
+      await api.patch("/auth/change-password", Object.fromEntries(new FormData(e.currentTarget)));
+      toast.success("Password changed");
+      close();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Cannot reach the server");
+    }
+  };
+
+  return (
+    <div className={`overlay ${theme}`} style={{ background: "#15151599" }}>
+      <form className="modal" onSubmit={save}>
+        <h3>Change password</h3>
+        <div className="field"><input name="current" type="password" placeholder="Current password" required /></div>
+        <div className="field"><input name="password" type="password" placeholder="New password (8+)" minLength={8} required /></div>
+        <button className="primary">Save</button>
+        <button type="button" onClick={close}>Cancel</button>
+      </form>
+    </div>
+  );
+}
+
+export default function Dashboard({ theme, flip, toggle }) { // toggle is the switch from the landing page
   const [user, setUser] = useState(null);
   const [page, setPage] = useState("Overview");
   const [open, setOpen] = useState(false);
+    const [changing, setChanging] = useState(false); // is the password box open
   const go = useNavigate();
 
   useEffect(() => {
@@ -62,8 +91,7 @@ export default function Dashboard({ theme, flip }) {
     <div className={`audit-app theme-${theme}`}>
       <aside className={`sidebar ${open ? "sidebar-open" : ""}`}>
         <div className="brand">
-          <span className="brand-mark"><Icon name="shield" size={19} /></span>
-          <b>AUDIT<span>TRAIL</span></b>
+          <b><span>N</span>OVA <span>M</span>ART</b>
           <button className="mobile-close" aria-label="Close menu" onClick={() => setOpen(false)}><Icon name="close" size={18} /></button>
         </div>
         <div className="side-caption">WORKSPACE</div>
@@ -75,6 +103,8 @@ export default function Dashboard({ theme, flip }) {
           ))}
         </nav>
         <div className="sidebar-bottom">
+          <button className="nav-item" onClick={() => go("/")}><Icon name="home" /><span>Home</span></button>
+          <button className="nav-item" onClick={() => setChanging(true)}><Icon name="lock" /><span>Change password</span></button>
           <button className="nav-item" onClick={logout}><Icon name="logout" /><span>Log out</span></button>
           <div className="side-user">
             <div className="avatar-small"><Icon name="user" /></div>
@@ -91,9 +121,7 @@ export default function Dashboard({ theme, flip }) {
             <div className="breadcrumb">Workspace <span>/</span> <b>{page}</b></div>
           </div>
           <div className="top-actions">
-            <button className="icon-button" title="Change theme" onClick={flip}>
-              <Icon name={theme === "dark" ? "sun" : "moon"} size={18} />
-            </button>
+            {toggle}
           </div>
         </header>
         <div className="content-wrap">
@@ -102,6 +130,7 @@ export default function Dashboard({ theme, flip }) {
           )}
         </div>
       </main>
+       {changing && <ChangePassword theme={theme} close={() => setChanging(false)} />}
     </div>
   );
 }

@@ -7,6 +7,9 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    proxy: { "/api": "http://127.0.0.1:5000" },
+    proxy: {
+      "/api": "http://127.0.0.1:5000", // normal requests
+      "/socket.io": { target: "http://127.0.0.1:5000", ws: true }, // live connection
+    },
   },
 });

@@ -11,6 +11,9 @@ import {
   approveRequest,
   rejectRequest,
   googleLogin,
+  forgotPassword,
+  resetPassword,
+  changePassword,
 } from "../controllers/authController.js";
 
 import {
@@ -42,5 +45,8 @@ router.get("/requests", protect, allow("admin"), getRequests);
 router.patch("/requests/:id/approve", protect, allow("admin"), approveRequest);
 router.patch("/requests/:id/reject", protect, allow("admin"), rejectRequest);
 router.post("/google", googleLogin); // Google sign in
+router.post("/forgot-password", forgotPassword);
+router.post("/reset-password", resetPassword);
+router.patch("/change-password", protect, changePassword); // must be logged in
 
 export default router;

@@ -1,6 +1,8 @@
 // ================= IMPORTS =================
 import { useEffect, useState } from "react"; // state remembers values, effect runs on load
 import api from "../api"; // your axios setup
+import { io } from "socket.io-client"; // live connection
+const socket = io(); // connect once
 
 // ================= HELPERS =================
 const COLORS = { critical: "#dc6657", high: "#e9a23b", medium: "#e5ca63", low: "#8eaa92" }; // risk colours
@@ -31,7 +33,15 @@ const monthKey = (value) => `${new Date(value).getFullYear()}-${new Date(value).
 // ================= DATA =================
 function useOverview(role) { // loads only what this role may see
   const [data, setData] = useState(null); // null means still loading
-  useEffect(() => { // runs when the page opens
+  const [tick, setTick] = useState(0); // NEW: counts changes
+
+  useEffect(() => { // NEW: listens for changes
+    const refresh = () => setTick((t) => t + 1); // add 1 to the counter
+    socket.on("changed", refresh); // run it when the server says "changed"
+    return () => socket.off("changed", refresh); // stop listening on leaving
+  }, []); // set up once
+
+  useEffect(() => { // runs on open and after each change
     const urls = { // name: address
       audits: role === "admin" ? "/audits" : "/audits/mine", // all or own
       findings: "/findings", // findings
@@ -43,7 +53,8 @@ function useOverview(role) { // loads only what this role may see
     Promise.all(Object.entries(urls).map(([name, url]) => // request everything together
       api.get(url).then((r) => [name, r.data]).catch(() => [name, []]) // a failed one becomes empty
     )).then((pairs) => setData({ risks: [], branches: [], requests: [], ...Object.fromEntries(pairs) })); // save
-  }, [role]); // reload if role changes
+  }, [role, tick]); // NEW: reload when tick changes
+
   return data; // give it to the page
 }
 
@@ -65,8 +76,8 @@ const Stat = ({ label, value, note, accent }) => (
 
 const Bars = ({ rows }) => (
   <div className="branch-chart">
-    {rows.map(([name, value]) => (
-      <div className="branch-row" key={name}>
+    {rows.map(([name, value], index) => (
+      <div className="branch-row" key={index}>
         <span>{name}</span>
         <div className="bar-bg"><i style={{ width: `${value ?? 0}%` }} /></div>
         <b>{value ?? "-"}</b>

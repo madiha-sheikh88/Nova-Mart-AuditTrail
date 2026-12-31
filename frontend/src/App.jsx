@@ -43,11 +43,52 @@ function Field({ name, type = "text", hint }) {
   );
 }
 
+/* ========== FORGOT PASSWORD ========== */
+function Forgot({ close }) {
+  const [email, setEmail] = useState(""); // empty means we are still on step 1
+
+  const send = async (e) => {
+    e.preventDefault(); // stop page reload
+    const data = Object.fromEntries(new FormData(e.currentTarget)); // the inputs
+    try {
+      if (!email) { // step 1: ask for a code
+        await api.post("/auth/forgot-password", data);
+        setEmail(data.email); // remember it, move to step 2
+        toast.success("If that email is registered, a code was sent");
+      } else { // step 2: code + new password
+        await api.post("/auth/reset-password", { ...data, email });
+        toast.success("Password changed. Please log in.");
+        close();
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Cannot reach the server");
+    }
+  };
+
+  return (
+    <div className="overlay" role="dialog" aria-modal="true" aria-label="Reset password">
+      <form key={email ? "reset" : "ask"} className="modal" onSubmit={send}>
+        <h2>Reset password</h2>
+        {!email ? (
+          <Field name="email" type="email" hint="Your email" />
+        ) : (
+          <>
+            <Field name="code" hint="6-digit code" />
+            <Field name="password" type="password" hint="New password (8+ characters)" />
+          </>
+        )}
+        <button className="primary">{email ? "Change password" : "Send code"}</button>
+        <button type="button" className="text-sm" onClick={close}>Cancel</button>
+      </form>
+    </div>
+  );
+}
 /* ========== LOGIN PAGE ========== */
 function Login({ theme, flip }) {
   const [signUp, setSignUp] = useState(Boolean(useLocation().state?.signUp)); // which side of the card
   const [busy, setBusy] = useState(false); // show loader
   const [sent, setSent] = useState(false); // show approval popup
+    const [forgot, setForgot] = useState(false); // is the reset box open
   const go = useNavigate(); // changes page
 
   const send = async (e, url) => { // runs when a form is submitted
@@ -76,7 +117,7 @@ function Login({ theme, flip }) {
   const google = <GoogleLogin onSuccess={googleSignIn} onError={() => toast.error("Google sign in failed")} />; // real button
   return (
     <main className={`auth ${theme}`}>
-      <div className="flex w-full items-center justify-between p-4"><Link to="/" className="font-bold">NOVA MART</Link><div className="flex items-center gap-4"><Link to="/" className="tab">Home</Link><Toggle theme={theme} flip={flip} /></div></div>
+      <div className="flex w-full items-center justify-between p-4"><Link to="/" className="nova-logo" aria-label="NOVA MART"><span>N</span>OVA <span>M</span>ART</Link><div className="flex items-center gap-4"><Link to="/" className="tab">Home</Link><Toggle theme={theme} flip={flip} /></div></div>
       <div className="my-4 flex gap-3">
         <button className={!signUp ? "tab on" : "tab"} onClick={() => setSignUp(false)}>Log in</button>
         <button className={signUp ? "tab on" : "tab"} onClick={() => setSignUp(true)}>Sign up</button>
@@ -89,7 +130,7 @@ function Login({ theme, flip }) {
             <Field name="password" type="password" hint="Your password" />
             <button className="primary">Log in</button>
             {google}
-            <button type="button" className="text-sm" onClick={() => toast("Password reset is coming soon")}>Forgot your password?</button>
+            <button type="button" className="text-sm" onClick={() => setForgot(true)}>Forgot your password?</button>
           </form>
           <form className="face back" inert={!signUp} onSubmit={(e) => send(e, "/auth/request-access")}>
             <h2>Sign up</h2>
@@ -101,6 +142,7 @@ function Login({ theme, flip }) {
           </form>
         </div>
       </div>
+      {forgot && <Forgot close={() => setForgot(false)} />}
       {busy && <Loader />}
       {sent && (
         <div className="overlay" role="dialog" aria-modal="true" aria-label="Request sent">
@@ -115,11 +157,26 @@ function Login({ theme, flip }) {
   );
 }
 
+// ===== 404 PAGE =====
+function NotFound() { // shown for a wrong address
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 text-center p-6" style={{ background: "#171819", color: "#f5f5f2" }}>
+      <h1 className="text-7xl font-extrabold" style={{ color: "#ffce00" }}>404</h1>
+      <p>Page not found.</p>
+      <a href="/" className="rounded-lg px-5 py-2 font-bold" style={{ background: "#ffce00", color: "#1c1c1c" }}>Go to home</a>
+    </div>
+  );
+}
+
 /* ========== APP AND ROUTES ========== */
 export default function App() {
-  const [theme, setTheme] = useState("dark"); // dark or light
+  const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "dark"); // saved theme, or dark
   const [seen, setSeen] = useState(false); // intro already played
-  const flip = () => setTheme((t) => (t === "dark" ? "light" : "dark")); // switch mode
+  const flip = () => setTheme((t) => { // switch mode
+    const next = t === "dark" ? "light" : "dark"; // the opposite one
+    localStorage.setItem("theme", next); // remember it
+    return next; // apply it
+  });
   return (
     <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
     <BrowserRouter>
@@ -128,6 +185,8 @@ export default function App() {
         <Route path="/" element={<Intro theme={theme} seen={seen} onDone={setSeen}><Home ready={seen} toggle={<Toggle theme={theme} flip={flip} />} /></Intro>} />
         <Route path="/login" element={<Login theme={theme} flip={flip} />} />
         <Route path="/dashboard" element={<Dashboard theme={theme} flip={flip} />} />
+        <Route path="*" element={<NotFound />} /> {/* any other address */}
+        <Route path="/dashboard" element={<Dashboard theme={theme} flip={flip} toggle={<Toggle theme={theme} flip={flip} />} />} />
       </Routes>
     </BrowserRouter>
     </GoogleOAuthProvider>

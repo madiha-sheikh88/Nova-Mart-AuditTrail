@@ -16,9 +16,20 @@ import evidenceRoutes from "./routes/evidenceRoutes.js";
 import cookieParser from "cookie-parser";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 import logRoutes from "./routes/logRoutes.js"; // log routes
+import { createServer } from "http"; // built into Node
+import { Server } from "socket.io"; // real-time library
 
 const app = express();
 
+const server = createServer(app); // server that holds Express
+const io = new Server(server); // attach Socket.IO
+
+app.use((req, res, next) => { // checks every request
+  res.on("finish", () => { // after the reply is sent
+    if (req.method !== "GET" && res.statusCode < 400) io.emit("changed"); // tell screens to reload
+  });
+  next(); // carry on
+});
 
 // ===================== APP SETUP =====================
 // ===== COOKIES AND CORS =====
@@ -58,7 +69,7 @@ async function start() {
 
   const port = process.env.PORT || 5000;
 
-  app.listen(port, () => console.log(`Server running on port ${port}`));
+  server.listen(port, () => console.log(`Server running on port ${port}`));
 }
 
 start().catch((err) => {

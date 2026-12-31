@@ -172,7 +172,7 @@ export default function Sections() {
           INTRODUCTION
       ====================================== */}
 
-      <section className="bg-[var(--s3)] text-[var(--c3)] py-28">
+      <section className="sec-light py-28">
 
         <div className="max-w-[1180px] mx-auto px-6 grid md:grid-cols-[.7fr_1.3fr] gap-14">
 
@@ -208,7 +208,7 @@ export default function Sections() {
           BRAND STATEMENT
       ====================================== */}
 
-      <section className="relative bg-[#ffce00] text-[#1c1c1c] py-28 overflow-hidden">
+      <section className="relative sec-yellow py-28 overflow-hidden">
 
         <span className="absolute text-[250px] font-serif opacity-15 top-16 left-10 leading-none">
           “
@@ -233,7 +233,8 @@ export default function Sections() {
           FEATURES
       ====================================== */}
 
-      <section id="platform" className="bg-[var(--s1)] py-28">
+      <section id="platform" className="sec-dark py-28">
+
 
         <div className="max-w-[1180px] mx-auto px-6">
 
@@ -259,7 +260,7 @@ export default function Sections() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
 
             {features.map((feature) => {
-              
+
 
               return (
                 <article
@@ -299,7 +300,8 @@ export default function Sections() {
           WORKFLOW
       ====================================== */}
 
-      <section id="workflow" className="bg-[var(--s2)] text-[var(--c3)] py-28">
+      <section id="workflow" className="sec-light py-28">
+
 
         <div className="max-w-[1180px] mx-auto px-6">
 
@@ -327,12 +329,12 @@ export default function Sections() {
             {workflow.map((step, index) => (
               <article
                 key={step.number}
-                className={`reveal rounded-2xl p-7 min-h-[230px] ${
-                  index % 2 === 0
-                    ? "bg-white"
-                    : "bg-[#ffce00]"
-                }`}
+                className={`reveal rounded-2xl p-7 min-h-[230px] ${index % 2 === 0
+                  ? "bg-white text-[#1c1c1c]" // dark writing on white card
+                  : "bg-[#ffce00]"
+                  }`}
               >
+
 
                 <span className="font-mono text-xs opacity-70">
                   STEP {step.number}
@@ -357,7 +359,8 @@ export default function Sections() {
           ROLES
       ====================================== */}
 
-      <section id="roles" className="bg-[var(--s2)] py-28">
+      <section id="roles" className="sec-yellow py-28">
+
 
         <div className="max-w-[1180px] mx-auto px-6">
 
@@ -382,34 +385,17 @@ export default function Sections() {
 
           <div className="grid md:grid-cols-3 gap-4">
 
-            {roles.map((role, index) => (
+            {roles.map((role) => (
               <article
                 key={role.number}
-                className={`reveal rounded-[22px] p-8 min-h-[240px] ${
-                  index === 1
-                    ? "bg-[#ffce00] text-[#1c1c1c]"
-                    : "bg-[#333333] text-white"
-                }`}
+                className="reveal role-card rounded-[22px] p-8 min-h-[240px]"
               >
-
-                <p className={`font-mono text-[10px] ${
-                  index === 1 ? "text-[#554600]" : "text-[var(--c1)]"
-                }`}>
-                  {role.number}
-                </p>
-
-                <h3 className="text-3xl font-extrabold mt-14 mb-4 tracking-tight">
-                  {role.title}
-                </h3>
-
-                <p className={`text-xs leading-7 ${
-                  index === 1 ? "text-[#554600]" : "opacity-70"
-                }`}>
-                  {role.description}
-                </p>
-
+                <p className="font-mono text-[var(--c1)]">{role.number}</p>
+                <h3 className="font-extrabold mt-14 mb-4">{role.title}</h3>
+                <p className="opacity-70 leading-7">{role.description}</p>
               </article>
             ))}
+
 
           </div>
         </div>
@@ -419,7 +405,8 @@ export default function Sections() {
           ACCORDION
       ====================================== */}
 
-      <section id="functions" className="bg-[var(--s3)] text-[var(--c3)] py-28">
+      <section id="functions" className="sec-dark py-28">
+
 
         <div className="max-w-[1180px] mx-auto px-6">
 
@@ -448,14 +435,13 @@ export default function Sections() {
 
               const isOpen = activeAccordion === index;
 
-              const backgrounds = [
-                "bg-[#ffce00] text-[#1c1c1c]",
-                "bg-[#242424] text-[var(--c3)]",
-                "bg-[#bdbdbd] text-[#1c1c1c]",
-                "bg-white text-[#1c1c1c]",
-                "bg-[#d9c45d] text-[#1c1c1c]",
+              const backgrounds = [ // background and writing colour for each row
+                "bg-[#ffce00] text-[#1c1c1c]", // 1 yellow
+                "bg-[#333333] text-white", // 2 grey
+                "bg-[#bdbdbd] text-[#1c1c1c]", // 3 silver
+                "bg-white text-[#1c1c1c]", // 4 white
+                "bg-[#d9c45d] text-[#1c1c1c]", // 5 gold
               ];
-
               return (
                 <div
                   key={item.title}
@@ -485,9 +471,8 @@ export default function Sections() {
                   </button>
 
                   <div
-                    className={`accordion-panel ${
-                      isOpen ? "open" : ""
-                    }`}
+                    className={`accordion-panel ${isOpen ? "open" : ""
+                      }`}
                   >
                     <div>
                       <p className="px-6 md:px-20 pb-7 text-sm leading-8 opacity-80 max-w-4xl">
@@ -504,6 +489,6 @@ export default function Sections() {
         </div>
       </section>
 
-          </div>
+    </div>
   );
 }

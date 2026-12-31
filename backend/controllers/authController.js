@@ -4,6 +4,7 @@ import User from "../models/User.js";
 import { OAuth2Client } from "google-auth-library"; // checks Google's proof
 import { logActivity } from "../utils/logActivity.js"; // records actions
 import { sendMail } from "../utils/sendMail.js"; // email helper
+import crypto from "crypto"; // built into Node
 
 // ===================== COOKIE SETTINGS =====================
 const cookieOptions = {
@@ -200,5 +201,73 @@ export async function googleLogin(req, res) {
     res.json({ pending: false }); // success
   } catch {
     res.status(401).json({ message: "Google sign in failed" });
+  }
+}
+
+// ===================== FORGOT PASSWORD =====================
+export async function forgotPassword(req, res) {
+  try {
+    const email = String(req.body?.email || "").toLowerCase().trim();
+    const user = await User.findOne({ email, isActive: true });
+
+    if (user) {
+      const code = String(crypto.randomInt(100000, 1000000)); // 6 digits
+      user.resetCode = await bcrypt.hash(code, 10);
+      user.resetExpires = Date.now() + 15 * 60 * 1000; // 15 minutes
+      user.resetTries = 0;
+      await user.save();
+      console.log("Reset code:", code); // TESTING ONLY, delete before submitting
+      sendMail(user.email, "Password reset code", `Your code is ${code}. It expires in 15 minutes.`);
+    }
+
+    res.json({ message: "If that email is registered, a code was sent" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+}
+
+// ===================== RESET PASSWORD =====================
+export async function resetPassword(req, res) {
+  try {
+    const { email, code, password } = req.body || {};
+    if (typeof email !== "string" || typeof code !== "string" || typeof password !== "string" || password.length < 8) {
+      return res.status(400).json({ message: "Email, code and an 8+ character password are required" });
+    }
+    const user = await User.findOneAndUpdate(
+      { email: email.toLowerCase().trim(), isActive: true, resetExpires: { $gt: Date.now() }, resetTries: { $lt: 5 } },
+      { $inc: { resetTries: 1 } } // count this try
+    ).select("+resetCode");
+
+    if (!user || !(await bcrypt.compare(code.trim(), user.resetCode))) {
+      return res.status(400).json({ message: "Wrong or expired code" });
+    }
+    user.password = await bcrypt.hash(password, 10);
+    user.resetCode = undefined; // code works only once
+    user.resetExpires = undefined;
+    await user.save();
+    await logActivity(user._id, "Reset password", "User", user._id, user.name);
+    res.json({ message: "Password changed" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+}
+
+// ===================== CHANGE PASSWORD =====================
+export async function changePassword(req, res) {
+  try {
+    const { current, password } = req.body || {};
+    if (typeof current !== "string" || typeof password !== "string" || password.length < 8) {
+      return res.status(400).json({ message: "Current and new (8+ characters) passwords are required" });
+    }
+    const user = await User.findById(req.user._id).select("+password");
+    if (!user.password || !(await bcrypt.compare(current, user.password))) {
+      return res.status(400).json({ message: "Current password is wrong" });
+    }
+    user.password = await bcrypt.hash(password, 10);
+    await user.save();
+    await logActivity(user._id, "Changed password", "User", user._id, user.name);
+    res.json({ message: "Password changed" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 }

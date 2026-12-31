@@ -1,16 +1,72 @@
-# React + Vite
+# Nova Mart AuditTrail
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Beyond Auditing... Towards Accountability**
 
-Currently, two official plugins are available:
+A role-based audit management system that tracks every issue from audit to finding, corrective action and approval.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Roles
+| Role | Main tasks |
+|---|---|
+| Admin | Manages branches, approves users, creates audits, views activity logs |
+| Auditor | Runs checklists, records findings, assigns actions, reviews evidence |
+| Branch Manager | Submits corrective actions with evidence, completes compliance checks |
 
-## React Compiler
+## Features
+- Email and Google sign-in with admin approval
+- Forgot and change password
+- Audits, findings, risks, corrective actions and compliance tracking
+- Evidence upload
+- Real-time updates and email notifications
+- Search and sorting in tables, and policy search
+- Dashboard charts and calendar
+- PDF and CSV export
+- Activity logs, light and dark themes
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech Stack
+**Frontend:** React, Vite, Tailwind CSS, React Router, Axios, GSAP, jsPDF, React Hot Toast
+**Backend:** Node.js, Express, MongoDB, Mongoose, Socket.IO
+**Security and services:** JWT in HTTP-only cookies, bcrypt, Google OAuth, Cloudinary, Multer, Nodemailer
 
-## Expanding the ESLint configuration
+## Setup
+Requirements: Node.js, MongoDB, and Google, Cloudinary and Gmail App Password credentials.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Backend
+```bash
+cd backend
+npm install
+npm run dev
+```
+`backend/.env`:
+```env
+PORT=5000
+MONGO_URI=
+JWT_SECRET=
+CLIENT_URL=http://localhost:5173
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
+GOOGLE_CLIENT_ID=
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+MAIL_USER=
+MAIL_PASS=
+```
+
+### Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+`frontend/.env`:
+```env
+VITE_GOOGLE_CLIENT_ID=
+```
+Open http://localhost:5173
+
+## Demo Logins
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@novamart.com | NOVAmart123! |
+| Auditor | auditor1@novamart.com | Auditor123 |
+| Manager | karachi.manager@novamart.com | Manager123 |

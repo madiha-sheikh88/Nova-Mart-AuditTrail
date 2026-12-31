@@ -1589,12 +1589,72 @@
     object-fit: cover;
     border-radius: 8px
 }
+
 /* ===== SIDEBAR: fit the screen, scroll only the menu ===== */
-.audit-app .sidebar { height: 100dvh; min-height: 0; padding-top: 18px; }
-.audit-app .brand { padding-bottom: 18px; flex-shrink: 0; }
-.audit-app .sidebar nav { flex: 1; min-height: 0; overflow-y: auto; }
-.audit-app .sidebar .nav-item { flex-shrink: 0; padding-top: 9px; padding-bottom: 9px; }
-.audit-app .sidebar-bottom { flex-shrink: 0; padding-top: 8px; }
+.audit-app .sidebar {
+    height: 100dvh;
+    min-height: 0;
+    padding-top: 18px;
+}
+
+.audit-app .brand {
+    padding-bottom: 18px;
+    flex-shrink: 0;
+}
+
+.audit-app .sidebar nav {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.audit-app .sidebar .nav-item {
+    flex-shrink: 0;
+    padding-top: 9px;
+    padding-bottom: 9px;
+}
+
+.audit-app .sidebar-bottom {
+    flex-shrink: 0;
+    padding-top: 8px;
+}
 
 /* ===== space between Download button and search bar ===== */
-.audit-app .page-panel > .primary-btn { margin-bottom: 14px; }
+.audit-app .page-panel>.primary-btn {
+    margin-bottom: 14px;
+}
+
+.audit-app,
+.audit-app *:not(svg, svg *) {
+    font-size: 12px !important;
+}
+
+.audit-app :is(h3, .brand b, .brand b span) {
+    font-size: 16px !important;
+}
+
+.audit-app :is(h1, h1 span, h2, .stat-card > strong, .donut b, .risk-ring b) {
+    font-size: 24px !important;
+}
+
+.audit-app .bubble-front {
+    box-shadow: none;
+}
+
+.audit-app .topbar {
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+/* logo same as the home page */
+.audit-app .brand b,
+.audit-app .brand b span {
+  font-size: 22px !important;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+.audit-app .brand b span { color: #ffce00; }
+.audit-app.theme-light .brand b span { color: #8b7100; }

@@ -16,7 +16,7 @@ export default function Footer({ onSignIn }) {
     return () => ctx.revert(); // cleanup
   }, []);
   return (
-    <footer ref={root} className="bg-[var(--s2)] px-6 py-10 text-center text-[var(--c3)]">
+    <footer ref={root} className="sec-light px-6 py-10 text-center sec-light">
       <div className="flex items-center justify-center gap-8">
         <a href="/Nova_Mart_Sample_Policies.pdf" target="_blank" rel="noreferrer" className="hover:text-[#ffce00]">Policies</a>
         <button onClick={onSignIn} className="primary">Sign in</button>
